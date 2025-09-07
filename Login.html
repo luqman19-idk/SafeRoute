@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smart Tourist Safety - Login</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #d2d6eb 0%, #304FFE 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .container {
+    background: rgba(9, 31, 73, 0.95);
+    color: #fff;
+    padding: 2rem 1.5rem;
+    border-radius: 18px;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.20);
+    width: 330px;
+    max-width: 90vw;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 0.5rem;
+  }
+  .header-row h1 {
+    margin: 0;
+    font-size: 2em;
+    font-weight: 700;
+    color: #fff;
+  }
+  .profile-icon {
+    font-size: 1.6em;
+    color: #fff;
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+  h2 {
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
+    font-size: 1.3em;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  p {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+  }
+  .input-group {
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .input-group i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #90CAF9;
+    font-size: 1.1em;
+  }
+  .input-group input {
+    width: 100%;
+    padding: 14px 44px 14px 44px;
+    border: none;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.07);
+    color: #fff;
+    font-size: 1em;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .toggle-password {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #90CAF9;
+    font-size: 1.1em;
+  }
+  button {
+    width: 100%;
+    padding: 13px 0;
+    background: #448AFF;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  button:hover {
+    background: #1E88E5;
+  }
+  .forgot, .signup-text {
+    display: block;
+    text-align: center;
+    margin-top: 10px;
+    color: #BBDEFB;
+    font-size: 1em;
+    opacity: 0.9;
+  }
+  .signup-text a {
+    color: #fff;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .signup-text a:hover {
+    text-decoration: underline;
+  }
+  
+  /* Loading overlay styles */
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    color: white;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  .loading-content {
+    text-align: center;
+    padding: 40px;
+  }
+  .loading-content h2 {
+    margin-bottom: 20px;
+    font-size: 1.8rem;
+  }
+  .spinner {
+    font-size: 2rem;
+    animation: spin 1s linear infinite;
+    margin: 20px 0;
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+      <h2>🔐 Logging you in...</h2>
+      <div class="spinner">⟳</div>
+      <p>Welcome to SafeTravel Dashboard</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="header-row">
+      <h1>Smart Tourist Safety</h1>
+      <span class="profile-icon"><i class="fa-regular fa-user"></i></span>
+    </div>
+    <h2>Login</h2>
+    <p>Enter your credentials</p>
+    <form id="login-form">
+      <div class="input-group">
+        <i class="fa-solid fa-envelope"></i>
+        <input type="email" id="login-email" placeholder="Email" required />
+      </div>
+      <div class="input-group">
+        <i class="fa-solid fa-lock"></i>
+        <input type="password" id="login-password" placeholder="Password" required />
+        <span class="toggle-password" onclick="toggleVisibility('login-password', this)">
+          <i class="fa-regular fa-eye"></i>
+        </span>
+      </div>
+      <button type="submit">Log In</button>
+    </form>
+    <a href="forgot_password.html" class="forgot">Forgot password?</a>
+    <div class="signup-text">
+      Don't have an account? <a href="signup.html">Sign up</a>
+    </div>
+  </div>
+
+<script>
+  function toggleVisibility(inputId, toggleIcon) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      toggleIcon.innerHTML = '<i class="fa-regular fa-eye-slash"></i>';
+    } else {
+      input.type = 'password';
+      toggleIcon.innerHTML = '<i class="fa-regular fa-eye"></i>';
+    }
+  }
+
+  function showLoadingAndRedirect() {
+    // Show loading overlay
+    document.getElementById('loadingOverlay').style.display = 'flex';
+    
+    // Redirect to dashboard after 2 seconds
+    setTimeout(() => {
+      // Store login status
+      localStorage.setItem('userLoggedIn', 'true');
+      localStorage.setItem('userEmail', document.getElementById('login-email').value);
+      
+      // CHANGED: Redirect to index.html instead of dashboard.html
+      window.location.href = '../test/dashboard.html';
+    }, 2000);
+  }
+
+  document.getElementById('login-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const email = document.getElementById('login-email').value;
+    const password = document.getElementById('login-password').value;
+    
+    // Basic validation
+    if (!email || !password) {
+      alert('Please enter both email and password');
+      return;
+    }
+    
+    console.log('Attempting login with:', { email });
+    
+    // Try server login first, but fallback to demo mode if server unavailable
+    fetch('http://127.0.0.1:3001/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    })
+    .then(res => {
+      console.log('Response status:', res.status);
+      return res.json();
+    })
+    .then(data => {
+      console.log('Response data:', data);
+      if (data.success) {
+        showLoadingAndRedirect();
+      } else {
+        alert(data.message);
+      }
+    })
+    .catch(error => {
+      console.error('Server not available, proceeding with demo login:', error);
+      
+      // Demo mode - perfect for hackathon!
+      // Accept any email/password for demo purposes
+      if (email.includes('@')) {
+        showLoadingAndRedirect();
+      } else {
+        alert('Please enter a valid email address');
+      }
+    });
+  });
+
+  // Quick demo button (you can remove this if not needed)
+  function quickDemo() {
+    document.getElementById('login-email').value = 'demo@saferoute.com';
+    document.getElementById('login-password').value = 'saferoute123';
+    showLoadingAndRedirect();
+  }
+
+
+</script>
+</body>
+</html>

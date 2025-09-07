@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smart Tourist Safety Dashboard</title>
+
+<!-- Font Awesome for icons -->
+<link
+  rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+/>
+<!-- Leaflet CSS -->
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+<!-- Google Translate API -->
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  
+  body {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #333;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  
+  .container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    padding: 18px 24px;
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 100;
+  }
+  
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 12px;
+    color: white;
+    font-weight: 900;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  
+  .header-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+  
+  .translate-container {
+    background: rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 5px;
+  }
+  
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    padding: 8px 12px;
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+  }
+  
+  .user-profile:hover {
+    background: rgba(255,255,255,0.15);
+    transform: translateY(-1px);
+  }
+  
+  .user-avatar {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+    border-radius: 50%;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+  }
+  
+  .user-name {
+    font-weight: 600;
+    color: #ecf0f1;
+  }
+
+  /* Notification Button Styles */
+  .notification-container {
+    position: relative;
+  }
+
+  .notification-btn {
+    position: relative;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    color: white;
+    font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+  }
+
+  .notification-btn:hover {
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.05);
+  }
+
+  .notification-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 0.7rem;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(231, 76, 60, 0.4);
+    animation: bounce 2s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-5px); }
+    60% { transform: translateY(-3px); }
+  }
+
+  .notification-dropdown {
+    position: absolute;
+    top: 55px;
+    right: 0;
+    width: 360px;
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border-radius: 16px;
+    box-shadow: 
+      0 20px 40px rgba(0,0,0,0.15),
+      0 8px 20px rgba(0,0,0,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    max-height: 500px;
+    overflow: hidden;
+  }
+
+  .notification-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .notification-header h3 {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .clear-all-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .clear-all-btn:hover {
+    background: rgba(255,255,255,0.3);
+  }
+
+  .notification-list {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+
+  .notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .notification-item:hover {
+    background: linear-gradient(135deg, #f8fafc, #ecf0f1);
+  }
+
+  .notification-item.unread {
+    background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+    border-left: 3px solid #27ae60;
+  }
+
+  .notification-item.unread::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    background: #27ae60;
+    border-radius: 50%;
+  }
+
+  .notification-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .notification-icon.alert {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+  }
+
+  .notification-icon.info {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+  }
+
+  .notification-icon.success {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+  }
+
+  .notification-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .notification-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #2c3e50;
+    margin-bottom: 2px;
+  }
+
+  .notification-message {
+    font-size: 0.85rem;
+    color: #7f8c8d;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+
+  .notification-time {
+    font-size: 0.75rem;
+    color: #95a5a6;
+    font-weight: 500;
+  }
+
+  .notification-footer {
+    padding: 12px 20px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+    background: #f8fafc;
+    border-radius: 0 0 16px 16px;
+  }
+
+  .view-all-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .view-all-btn:hover {
+    background: linear-gradient(135deg, #2980b9, #2574a8);
+    transform: translateY(-1px);
+  }
+
+  main {
+    flex: 1;
+    padding: 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 
+      0 10px 30px rgba(0,0,0,0.1),
+      0 1px 8px rgba(0,0,0,0.06),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0)
+    );
+    transform: rotate(30deg);
+    animation: shine 3s infinite linear;
+    z-index: 1;
+  }
+
+  @keyframes shine {
+    0% { transform: translateX(-100%) translateY(-100%) rotate(30deg); }
+    100% { transform: translateX(100%) translateY(100%) rotate(30deg); }
+  }
+
+  .card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+      0 15px 40px rgba(0,0,0,0.15),
+      0 5px 15px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+
+  /* Animated Gauge Style Safety Score */
+  .gauge-container {
+    position: relative;
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 20px;
+  }
+
+  .gauge-outer {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+      from -90deg,
+      #e74c3c 0% 33.33%,
+      #f39c12 33.33% 66.66%,
+      #27ae60 66.66% 100%
+    );
+    padding: 8px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+  }
+
+  .gauge-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-shadow: inset 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  .gauge-fill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient(
+      from -90deg,
+      #27ae60 0deg,
+      #27ae60 var(--fill-angle, 0deg),
+      transparent var(--fill-angle, 0deg),
+      transparent 360deg
+    );
+    transition: --fill-angle 2s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0.9;
+    mask: radial-gradient(circle at center, transparent 70%, black 70%);
+    -webkit-mask: radial-gradient(circle at center, transparent 70%, black 70%);
+  }
+
+  .gauge-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 75%;
+    height: 75%;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+  }
+
+  .score-display {
+    text-align: center;
+    z-index: 4;
+  }
+
+  .score-value {
+    font-size: 3.5rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #2c3e50, #34495e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    transition: all 1s cubic-bezier(0.34, 1.56, 0.64, 1);
+    line-height: 1;
+  }
+  
+  .score-label {
+    color: #2c3e50;
+    font-weight: 700;
+    font-size: 1.3rem;
+    letter-spacing: 0.5px;
+    margin-top: 10px;
+    text-align: center;
+  }
+
+  .pulse-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 120px;
+    height: 120px;
+    margin-left: -60px;
+    margin-top: -60px;
+    border: 4px solid rgba(52, 152, 219, 0.2);
+    border-radius: 50%;
+    animation: pulsering 2.5s ease-in-out infinite;
+    z-index: 1;
+  }
+  
+  @keyframes pulsering {
+    0% {
+      transform: scale(0.8);
+      opacity: 1;
+    }
+    50% {
+      transform: scale(1.2);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+
+  .map-card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border-radius: 20px;
+    box-shadow: 
+      0 10px 30px rgba(0,0,0,0.1),
+      0 1px 8px rgba(0,0,0,0.06),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 380px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border: 1px solid rgba(255,255,255,0.2);
+    position: relative;
+  }
+  
+  .map-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0)
+    );
+    transform: rotate(30deg);
+    animation: shine 3s infinite linear;
+    z-index: 1;
+  }
+  
+  .map-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+      0 15px 40px rgba(0,0,0,0.15),
+      0 5px 15px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  
+  .map-card.expanded {
+    height: 520px;
+  }
+  
+  .map-header {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    padding: 16px 20px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(52, 152, 219, 0.3);
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .expand-icon {
+    cursor: pointer;
+    font-size: 1.3rem;
+    padding: 8px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    background: rgba(255,255,255,0.15);
+  }
+  
+  .expand-icon:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.1);
+  }
+  
+  #map {
+    flex: 1;
+    width: 100%;
+    position: relative;
+    z-index: 2;
+  }
+
+  .clusters {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 
+      0 10px 30px rgba(0,0,0,0.1),
+      0 1px 8px rgba(0,0,0,0.06),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .clusters::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0)
+    );
+    transform: rotate(30deg);
+    animation: shine 3s infinite linear;
+    z-index: 1;
+  }
+  
+  .clusters:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+      0 15px 40px rgba(0,0,0,0.15),
+      0 5px 15px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  
+  .clusters h2 {
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #2c3e50;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .cluster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .cluster-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    background: linear-gradient(135deg, #f8fafc, #ffffff);
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.04);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .cluster-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.6),
+      transparent
+    );
+    transition: all 0.6s;
+  }
+  
+  .cluster-item:hover::before {
+    left: 100%;
+  }
+  
+  .cluster-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+  
+  .cluster-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    position: relative;
+    z-index: 2;
+  }
+  
+  .cluster-high {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+  }
+  
+  .cluster-medium {
+    background: linear-gradient(135deg, #f39c12, #e67e22);
+  }
+  
+  .cluster-low {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+  }
+  
+  .cluster-info {
+    flex: 1;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .cluster-value {
+    font-weight: 900;
+    font-size: 1.6rem;
+    color: #2c3e50;
+    margin-bottom: 2px;
+  }
+  
+  .cluster-label {
+    color: #7f8c8d;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+
+  .location-tracker {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 
+      0 10px 30px rgba(0,0,0,0.1),
+      0 1px 8px rgba(0,0,0,0.06),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .location-tracker::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0)
+    );
+    transform: rotate(30deg);
+    animation: shine 3s infinite linear;
+    z-index: 1;
+  }
+  
+  .location-tracker:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+      0 15px 40px rgba(0,0,0,0.15),
+      0 5px 15px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  
+  .location-tracker h2 {
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #2c3e50;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .tracker-controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .track-btn {
+    flex: 1;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    letter-spacing: 0.3px;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .track-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.4),
+      transparent
+    );
+    transition: all 0.6s;
+  }
+  
+  .track-btn:hover::before {
+    left: 100%;
+  }
+  
+  .track-btn:first-child {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+  }
+  
+  .track-btn:first-child:hover:not(:disabled) {
+    background: linear-gradient(135deg, #2980b9, #2574a8);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+  }
+  
+  .track-btn.stop {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    color: white;
+  }
+  
+  .track-btn.stop:hover:not(:disabled) {
+    background: linear-gradient(135deg, #c0392b, #a93226);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+  }
+  
+  .track-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1) !important;
+  }
+  
+  .coordinates-display {
+    background: linear-gradient(135deg, #ecf0f1, #ffffff);
+    padding: 16px 18px;
+    border-radius: 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.95rem;
+    margin-bottom: 16px;
+    border-left: 4px solid #3498db;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    color: #2c3e50;
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .location-status {
+    text-align: center;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.3px;
+    transition: all 0.3s ease;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .status-active {
+    background: linear-gradient(135deg, #d5f4e6, #c8e6c9);
+    color: #155724;
+    border: 1px solid #b7e4c7;
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+  }
+  
+  .status-inactive {
+    background: linear-gradient(135deg, #fadbd8, #f1c0c7);
+    color: #721c24;
+    border: 1px solid #f5b7b1;
+    box-shadow: 0 4px 12px rgba(231, 76, 60, 0.2);
+  }
+
+  /* Helpline Numbers Card */
+  .helpline-card {
+    background: linear-gradient(145deg, #ffffff, #f8fafc);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 
+      0 10px 30px rgba(0,0,0,0.1),
+      0 1px 8px rgba(0,0,0,0.06),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: all 0.3s ease;
+    overflow: hidden;
+  }
+  
+  .helpline-card::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to bottom right,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0)
+    );
+    transform: rotate(30deg);
+    animation: shine 3s infinite linear;
+    z-index: 1;
+  }
+  
+  .helpline-card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 
+      0 15px 40px rgba(0,0,0,0.15),
+      0 5px 15px rgba(0,0,0,0.08),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+  }
+  
+  .helpline-card h2 {
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #2c3e50;
+    font-size: 1.4rem;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .helpline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .helpline-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px;
+    background: linear-gradient(135deg, #f8fafc, #ffffff);
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    border: 1px solid rgba(0,0,0,0.04);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .helpline-item::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.6),
+      transparent
+    );
+    transition: all 0.6s;
+  }
+  
+  .helpline-item:hover::before {
+    left: 100%;
+  }
+  
+  .helpline-item:hover {
+    transform: translateX(4px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  }
+  
+  .helpline-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.3rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    position: relative;
+    z-index: 2;
+  }
+  
+  .helpline-police {
+    background: linear-gradient(135deg, #3498db, #2980b9);
+  }
+  
+  .helpline-ambulance {
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+  }
+  
+  .helpline-other {
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+  }
+  
+  .helpline-info {
+    flex: 1;
+    position: relative;
+    z-index: 2;
+  }
+  
+  .helpline-name {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #2c3e50;
+    margin-bottom: 4px;
+  }
+  
+  .helpline-number {
+    color: #7f8c8d;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  
+  .helpline-call {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 8px 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+  }
+  
+  .helpline-call:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
+  }
+
+  .sos-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 1000;
+  }
+  
+  .sos-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #e74c3c, #c0392b);
+    border: none;
+    color: white;
+    font-size: 2.2rem;
+    cursor: pointer;
+    box-shadow: 
+      0 8px 25px rgba(231, 76, 60, 0.4),
+      0 4px 12px rgba(0,0,0,0.15);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulseSOS 2s infinite;
+    position: relative;
+  }
+  
+  @keyframes pulseSOS {
+    0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); }
+    70% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0); }
+  }
+  
+  .sos-btn:hover {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 
+      0 12px 35px rgba(231, 76, 60, 0.6),
+      0 8px 20px rgba(0,0,0,0.2);
+    background: linear-gradient(135deg, #c0392b, #a93226);
+    animation: none;
+  }
+  
+  .sos-btn:active {
+    transform: translateY(-1px) scale(1.02);
+    box-shadow: 
+      0 6px 20px rgba(231, 76, 60, 0.4),
+      0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  /* Floating particles animation */
+  .particles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+  }
+  
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.2);
+    animation: float 15s infinite linear;
+  }
+  
+  @keyframes float {
+    0% {
+      transform: translateY(0) translateX(0) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-100vh) translateX(100vw) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    main {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    main {
+      grid-template-columns: 1fr;
+      padding: 20px 16px;
+      gap: 20px;
+    }
+    
+    .card, .clusters, .location-tracker, .helpline-card {
+      padding: 20px;
+    }
+    
+    .gauge-container {
+      width: 180px;
+      height: 180px;
+    }
+    
+    .score-value {
+      font-size: 2.8rem;
+    }
+    
+    .header-title {
+      font-size: 1.2rem;
+    }
+    
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+    }
+    
+    .user-avatar {
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+    }
+    
+    .tracker-controls {
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .sos-container {
+      bottom: 20px;
+      right: 20px;
+    }
+    
+    .sos-btn {
+      width: 64px;
+      height: 64px;
+      font-size: 1.8rem;
+    }
+    
+    .map-card {
+      height: 300px;
+    }
+    
+    .map-card.expanded {
+      height: 450px;
+    }
+
+    .notification-dropdown {
+      width: 300px;
+      right: -50px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    header {
+      padding: 12px 16px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .header-left {
+      gap: 12px;
+    }
+    
+    .header-title {
+      font-size: 1rem;
+    }
+    
+    .header-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+    
+    main {
+      padding: 16px 12px;
+    }
+    
+    .gauge-container {
+      width: 150px;
+      height: 150px;
+    }
+    
+    .score-value {
+      font-size: 2.5rem;
+    }
+
+    .notification-dropdown {
+      width: 280px;
+      right: -80px;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Floating particles -->
+  <div class="particles" id="particles"></div>
+  
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <div class="brand-logo"><i class="fas fa-shield-alt"></i></div>
+        <div class="header-title">Smart Tourist Safety Dashboard</div>
+      </div>
+      <div class="header-right">
+        <div class="translate-container">
+          <div id="google_translate_element"></div>
+        </div>
+        <!-- New Notification Button -->
+        <div class="notification-container">
+          <button class="notification-btn" id="notificationBtn">
+            <i class="fas fa-bell"></i>
+            <span class="notification-badge" id="notificationBadge">3</span>
+          </button>
+          <div class="notification-dropdown" id="notificationDropdown">
+            <div class="notification-header">
+              <h3>Notifications</h3>
+              <button class="clear-all-btn" id="clearAllBtn">Clear All</button>
+            </div>
+            <div class="notification-list">
+              <div class="notification-item unread">
+                <div class="notification-icon alert">
+                  <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="notification-content">
+                  <div class="notification-title">Safety Alert</div>
+                  <div class="notification-message">You are entering a medium-risk zone</div>
+                  <div class="notification-time">2 minutes ago</div>
+                </div>
+              </div>
+              <div class="notification-item unread">
+                <div class="notification-icon info">
+                  <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="notification-content">
+                  <div class="notification-title">Location Update</div>
+                  <div class="notification-message">Location tracking has been enabled</div>
+                  <div class="notification-time">5 minutes ago</div>
+                </div>
+              </div>
+              <div class="notification-item">
+                <div class="notification-icon success">
+                  <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="notification-content">
+                  <div class="notification-title">Safe Zone</div>
+                  <div class="notification-message">You are now in a safe area</div>
+                  <div class="notification-time">15 minutes ago</div>
+                </div>
+              </div>
+            </div>
+            <div class="notification-footer">
+              <button class="view-all-btn">View All Notifications</button>
+            </div>
+          </div>
+        </div>
+        <div class="user-profile">
+          <div class="user-avatar">U</div>
+          <div class="user-name">User</div>
+        </div>
+      </div>
+    </header>
+    
+    <main>
+      <!-- Safety Score Card with Animated Gauge -->
+      <section class="card">
+        <div class="gauge-container">
+          <div class="gauge-outer">
+            <div class="gauge-inner">
+              <div class="gauge-fill" id="gaugeFill"></div>
+              <div class="gauge-center">
+                <div class="score-display">
+                  <div class="score-value" id="scoreValue">0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="pulse-ring"></div>
+        </div>
+        <div class="score-label">Safety Score</div>
+      </section>
+
+      <!-- Map Card -->
+      <section class="map-card" id="mapCard">
+        <div class="map-header">
+          Risk Map
+          <i id="mapToggle" class="fas fa-expand expand-icon"></i>
+        </div>
+        <div id="map"></div>
+      </section>
+
+      <!-- Clusters Card -->
+      <section class="clusters">
+        <h2>Tourist Clusters</h2>
+        <div class="cluster-list" id="clusterList">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Location Tracker -->
+      <section class="location-tracker">
+        <h2>Location Tracking</h2>
+        <div class="tracker-controls">
+          <button id="startTracking" class="track-btn">Start Tracking</button>
+          <button id="stopTracking" class="track-btn stop" disabled>Stop Tracking</button>
+        </div>
+        <div class="coordinates-display" id="coordinates">Coordinates: Not available</div>
+        <div class="location-status status-inactive" id="locationStatus">
+          Location tracking not active
+        </div>
+      </section>
+      
+      <!-- Helpline Numbers -->
+      <section class="helpline-card">
+        <h2>Emergency Helplines</h2>
+        <div class="helpline-list">
+          <div class="helpline-item">
+            <div class="helpline-icon helpline-police">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="helpline-info">
+              <div class="helpline-name">Police</div>
+              <div class="helpline-number">100</div>
+            </div>
+            <button class="helpline-call" onclick="callNumber('100')">
+              <i class="fas fa-phone"></i>
+            </button>
+          </div>
+          <div class="helpline-item">
+            <div class="helpline-icon helpline-ambulance">
+              <i class="fas fa-ambulance"></i>
+            </div>
+            <div class="helpline-info">
+              <div class="helpline-name">Ambulance</div>
+              <div class="helpline-number">108</div>
+            </div>
+            <button class="helpline-call" onclick="callNumber('108')">
+              <i class="fas fa-phone"></i>
+            </button>
+          </div>
+          <div class="helpline-item">
+            <div class="helpline-icon helpline-other">
+              <i class="fas fa-life-ring"></i>
+            </div>
+            <div class="helpline-info">
+              <div class="helpline-name">Emergency</div>
+              <div class="helpline-number">112</div>
+            </div>
+            <button class="helpline-call" onclick="callNumber('112')">
+              <i class="fas fa-phone"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SOS Button -->
+  <div class="sos-container">
+    <button class="sos-btn" id="sosButton">
+      <i class="fas fa-ambulance"></i>
+    </button>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script>
+    // Create floating particles
+    function createParticles() {
+      const particlesContainer = document.getElementById('particles');
+      const particleCount = 30;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.classList.add('particle');
+        
+        // Random size between 5 and 15px
+        const size = Math.random() * 10 + 5;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        
+        // Random position
+        particle.style.left = `${Math.random() * 100}vw`;
+        particle.style.top = `${Math.random() * 100}vh`;
+        
+        // Random animation duration between 10 and 20s
+        const duration = Math.random() * 10 + 15;
+        particle.style.animationDuration = `${duration}s`;
+        
+        // Random delay
+        particle.style.animationDelay = `${Math.random() * 5}s`;
+        
+        particlesContainer.appendChild(particle);
+      }
+    }
+
+    // Risk zones data
+    const riskZones = [
+      { center: [34.0, 74.8], radius: 100000, risk: 'high', color: '#e74c3c', name: 'J&K', description: 'Terrorism, militancy' },
+      { center: [28.6, 77.2], radius: 50000, risk: 'high', color: '#e74c3c', name: 'Delhi NCR', description: 'High crime rate' },
+      { center: [26.8, 80.9], radius: 120000, risk: 'high', color: '#e74c3c', name: 'UP Central', description: 'Crime hotspot' },
+      { center: [30.7, 76.8], radius: 60000, risk: 'medium', color: '#f39c12', name: 'Punjab', description: 'Drug trafficking' },
+      { center: [29.1, 76.1], radius: 50000, risk: 'medium', color: '#f39c12', name: 'Haryana', description: 'Honor killings' },
+      { center: [27.0, 78.0], radius: 40000, risk: 'medium', color: '#f39c12', name: 'UP West', description: 'Highway crimes' },
+      { center: [26.9, 75.8], radius: 80000, risk: 'medium', color: '#f39c12', name: 'Rajasthan', description: 'Border, desert risks' },
+      { center: [23.2, 77.4], radius: 70000, risk: 'medium', color: '#f39c12', name: 'MP Central', description: 'Tribal unrest' },
+      { center: [19.8, 75.3], radius: 60000, risk: 'medium', color: '#f39c12', name: 'Maharashtra', description: 'Naxal borders' },
+      { center: [15.3, 75.7], radius: 50000, risk: 'medium', color: '#f39c12', name: 'Karnataka', description: 'Communal tension' },
+      { center: [17.4, 78.5], radius: 70000, risk: 'medium', color: '#f39c12', name: 'Telangana', description: 'Cybercrimes' },
+      
+      // Expanded zones
+      {center: [23.62, 85.31], radius: 60000, risk: "medium", color: "#f39c12", name: "Ranchi", description: "Industrial hazards, militancy"},
+      {center: [23.73, 85.39], radius: 50000, risk: "medium", color: "#f39c12", name: "Dhanbad", description: "Mining accidents, crime"},
+      {center: [23.52, 84.27], radius: 60000, risk: "medium", color: "#f39c12", name: "Palamu", description: "Left wing extremism"},
+      {center: [34.40, 74.56], radius: 90000, risk: "high", color: "#e74c3c", name: "LoC Jammu", description: "Tense military border"},
+      {center: [28.14, 88.70], radius: 70000, risk: "high", color: "#e74c3c", name: "Indo-China Border (Sikkim)", description: "Border disputes"},
+      {center: [26.43, 94.20], radius: 50000, risk: "medium", color: "#f39c12", name: "Indo-Myanmar Border", description: "Insurgency, smuggling"},
+      {center: [26.00, 89.50], radius: 60000, risk: "medium", color: "#f39c12", name: "Indo-Bangladesh Border", description: "Smuggling, infiltration"},
+      {center: [27.90, 85.75], radius: 40000, risk: "medium", color: "#f39c12", name: "Indo-Nepal Border", description: "Cross border trade risks"},
+      {center: [13.08, 80.27], radius: 30000, risk: "high", color: "#e74c3c", name: "Chennai City", description: "High crime urban risk"},
+      {center: [12.92, 80.22], radius: 25000, risk: "medium", color: "#f39c12", name: "Kanchipuram", description: "Urban crime, communal tension"},
+      {center: [11.05, 78.02], radius: 45000, risk: "medium", color: "#f39c12", name: "Coimbatore", description: "Industrial and communal risks"},
+      {center: [10.77, 78.82], radius: 35000, risk: "medium", color: "#f39c12", name: "Thoothukudi", description: "Port and social conflicts"},
+      {center: [30.16, 79.19], radius: 70000, risk: "medium", color: "#f39c12", name: "Uttarakhand Mountains", description: "Landslides, floods"},
+      {center: [31.10, 77.17], radius: 60000, risk: "medium", color: "#f39c12", name: "Himachal Pradesh Mountains", description: "Natural disasters"},
+      {center: [19.37, 84.89], radius: 50000, risk: "medium", color: "#f39c12", name: "Odisha Coast", description: "Cyclone, flooding risk"},
+      {center: [13.34, 80.15], radius: 40000, risk: "medium", color: "#f39c12", name: "Mahabalipuram Beaches", description: "Coastal hazards"},
+      {center: [8.76, 77.70], radius: 30000, risk: "medium", color: "#f39c12", name: "Kanyakumari Beaches", description: "Isolated coastal zone"},
+    ];
+
+    let map, userMarker, accuracyCircle, watchId = null, isTracking = false;
+
+    // Notification functionality
+    const notificationBtn = document.getElementById('notificationBtn');
+    const notificationDropdown = document.getElementById('notificationDropdown');
+    const notificationBadge = document.getElementById('notificationBadge');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    let notificationCount = 3;
+
+    // Toggle notification dropdown
+    notificationBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      notificationDropdown.classList.toggle('show');
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!notificationDropdown.contains(e.target) && !notificationBtn.contains(e.target)) {
+        notificationDropdown.classList.remove('show');
+      }
+    });
+
+    // Clear all notifications
+    clearAllBtn.addEventListener('click', () => {
+      const unreadItems = document.querySelectorAll('.notification-item.unread');
+      unreadItems.forEach(item => {
+        item.classList.remove('unread');
+      });
+      notificationCount = 0;
+      updateNotificationBadge();
+    });
+
+    // Mark notification as read when clicked
+    document.querySelectorAll('.notification-item').forEach(item => {
+      item.addEventListener('click', () => {
+        if (item.classList.contains('unread')) {
+          item.classList.remove('unread');
+          notificationCount = Math.max(0, notificationCount - 1);
+          updateNotificationBadge();
+        }
+      });
+    });
+
+    // Update notification badge
+    function updateNotificationBadge() {
+      if (notificationCount > 0) {
+        notificationBadge.textContent = notificationCount;
+        notificationBadge.style.display = 'flex';
+      } else {
+        notificationBadge.style.display = 'none';
+      }
+    }
+
+    // Function to add new notification
+    function addNotification(type, title, message) {
+      const notificationList = document.querySelector('.notification-list');
+      const newNotification = document.createElement('div');
+      newNotification.className = 'notification-item unread';
+      
+      const iconClass = type === 'alert' ? 'fas fa-exclamation-triangle' : 
+                       type === 'info' ? 'fas fa-info-circle' : 'fas fa-check-circle';
+      
+      newNotification.innerHTML = `
+        <div class="notification-icon ${type}">
+          <i class="${iconClass}"></i>
+        </div>
+        <div class="notification-content">
+          <div class="notification-title">${title}</div>
+          <div class="notification-message">${message}</div>
+          <div class="notification-time">Just now</div>
+        </div>
+      `;
+      
+      newNotification.addEventListener('click', () => {
+        if (newNotification.classList.contains('unread')) {
+          newNotification.classList.remove('unread');
+          notificationCount = Math.max(0, notificationCount - 1);
+          updateNotificationBadge();
+        }
+      });
+      
+      notificationList.insertBefore(newNotification, notificationList.firstChild);
+      notificationCount++;
+      updateNotificationBadge();
+      
+      setTimeout(() => {
+        if (newNotification.parentNode) {
+          newNotification.remove();
+          if (newNotification.classList.contains('unread')) {
+            notificationCount = Math.max(0, notificationCount - 1);
+            updateNotificationBadge();
+          }
+        }
+      }, 30000);
+    }
+
+    // Initialize gauge (replaces initSpeedometer)
+    function initGauge() {
+      console.log('Gauge initialized');
+    }
+
+    // Update gauge based on score (replaces updateSpeedometer)
+    function updateGauge(score) {
+      const gaugeFill = document.getElementById('gaugeFill');
+      const scoreValue = document.getElementById('scoreValue');
+      
+      // Calculate angle for the gauge (0-100 to 0-360 degrees)
+      const angle = Math.min(Math.max(score, 0), 100) * 3.6;
+      
+      // Update CSS custom property for animated fill
+      gaugeFill.style.setProperty('--fill-angle', `${angle}deg`);
+      
+      // Animate score display
+      let currentScore = parseInt(scoreValue.textContent) || 0;
+      const targetScore = Math.round(score);
+      
+      const animateScore = () => {
+        if (currentScore !== targetScore) {
+          currentScore += currentScore < targetScore ? 1 : -1;
+          scoreValue.textContent = currentScore;
+          requestAnimationFrame(animateScore);
+        }
+      };
+      animateScore();
+      
+      // Update score color based on value
+      let gradientColor;
+      if (score < 40) {
+        gradientColor = 'linear-gradient(135deg, #e74c3c, #c0392b)';
+        gaugeFill.style.background = `conic-gradient(from -90deg, #e74c3c 0deg, #e74c3c ${angle}deg, transparent ${angle}deg, transparent 360deg)`;
+      } else if (score < 70) {
+        gradientColor = 'linear-gradient(135deg, #f39c12, #e67e22)';
+        gaugeFill.style.background = `conic-gradient(from -90deg, #f39c12 0deg, #f39c12 ${angle}deg, transparent ${angle}deg, transparent 360deg)`;
+      } else {
+        gradientColor = 'linear-gradient(135deg, #27ae60, #2ecc71)';
+        gaugeFill.style.background = `conic-gradient(from -90deg, #27ae60 0deg, #27ae60 ${angle}deg, transparent ${angle}deg, transparent 360deg)`;
+      }
+      
+      scoreValue.style.background = gradientColor;
+      scoreValue.style.webkitBackgroundClip = 'text';
+      scoreValue.style.webkitTextFillColor = 'transparent';
+      scoreValue.style.backgroundClip = 'text';
+      
+      // Apply mask to create donut effect
+      gaugeFill.style.mask = 'radial-gradient(circle at center, transparent 70%, black 70%)';
+      gaugeFill.style.webkitMask = 'radial-gradient(circle at center, transparent 70%, black 70%)';
+    }
+
+    // Calculate safety score and update color coding
+    function calculateSafetyScore(lat, lon) {
+      let locationScore = 40;
+      for (const zone of riskZones) {
+        const dist = mapDistance(lat, lon, zone.center[0], zone.center[1]);
+        if (dist <= zone.radius) {
+          if (zone.risk === 'high') {
+            locationScore = Math.min(locationScore, 15);
+          } else if (zone.risk === 'medium') {
+            locationScore = Math.min(locationScore, 25);
+          }
+        }
+      }
+      
+      let behaviorScore = 20;
+      let timeScore = 8;
+      let alertScore = 15;
+      let profileScore = 7;
+
+      let totalScore = locationScore * 0.4 + behaviorScore * 0.25 + timeScore * 0.1 + alertScore * 0.15 + profileScore * 0.1;
+      return Math.round(totalScore);
+    }
+
+    // Distance calculation
+    function mapDistance(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    // Initialize map
+    function initMap() {
+      map = L.map('map').setView([20.5937, 78.9629], 5);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 20,
+      }).addTo(map);
+
+      // Add risk zones
+      riskZones.forEach(zone => {
+        const circle = L.circle(zone.center, {
+          color: zone.color,
+          fillColor: zone.color,
+          fillOpacity: 0.3,
+          radius: zone.radius,
+          weight: 2,
+        }).addTo(map);
+
+        circle.bindPopup(`<strong>${zone.name}</strong><br><span style="color:${zone.color};font-weight:bold;">${zone.risk.toUpperCase()} RISK</span><br><small>${zone.description}</small>`);
+      });
+
+      // User marker
+      userMarker = L.marker([20.5937, 78.9629], {
+        icon: L.divIcon({
+          html: '<i class="fas fa-user-circle" style="color:#3498db;font-size:24px"></i>',
+          className: 'user-marker',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        }),
+      }).addTo(map);
+
+      accuracyCircle = L.circle([20.5937, 78.9629], {
+        color: '#3498db',
+        fillColor: '#3498db',
+        fillOpacity: 0.1,
+        radius: 1000,
+      }).addTo(map);
+    }
+
+    // Location tracking functions
+    function startTracking() {
+      if (!navigator.geolocation) {
+        updateLocationStatus('Geolocation not supported by this browser', false);
+        return;
+      }
+
+      updateLocationStatus('Getting location...', false);
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          updatePosition(pos);
+          updateLocationStatus('Location tracking active', true);
+          watchId = navigator.geolocation.watchPosition(
+            updatePosition,
+            (err) => updateLocationStatus(`Error: ${err.message}`, false),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+          );
+          isTracking = true;
+          toggleTrackingButtons();
+        },
+        (err) => updateLocationStatus(`Location error: ${err.message}`, false)
+      );
+    }
+
+    function stopTracking() {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+      isTracking = false;
+      updateLocationStatus('Location tracking stopped', false);
+      toggleTrackingButtons();
+    }
+
+    function updatePosition(position) {
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const accuracy = Math.round(position.coords.accuracy);
+
+      userMarker.setLatLng([lat, lon]);
+      accuracyCircle.setLatLng([lat, lon]);
+      accuracyCircle.setRadius(accuracy);
+
+      if (map.getZoom() < 8) {
+        map.setView([lat, lon], 10);
+      } else {
+        map.panTo([lat, lon]);
+      }
+
+      document.getElementById('coordinates').textContent = `Coordinates: ${lat.toFixed(4)}, ${lon.toFixed(4)} (±${accuracy}m)`;
+
+      const score = calculateSafetyScore(lat, lon);
+      updateGauge(score);
+
+      // Check for risk zones and add notifications
+      for (const zone of riskZones) {
+        const dist = mapDistance(lat, lon, zone.center[0], zone.center[1]);
+        if (dist <= zone.radius) {
+          addNotification('alert', 'Safety Alert', `You are in ${zone.name} - ${zone.risk} risk zone`);
+          break;
+        }
+      }
+    }
+
+    function updateLocationStatus(message, active) {
+      const statusEl = document.getElementById('locationStatus');
+      statusEl.textContent = message;
+      statusEl.className = active ? 'location-status status-active' : 'location-status status-inactive';
+    }
+
+    function toggleTrackingButtons() {
+      document.getElementById('startTracking').disabled = isTracking;
+      document.getElementById('stopTracking').disabled = !isTracking;
+    }
+
+    // Update clusters
+    function updateClusters() {
+      const high = riskZones.filter(z => z.risk === 'high').length;
+      const medium = riskZones.filter(z => z.risk === 'medium').length;
+      const low = 45;
+
+      const container = document.getElementById('clusterList');
+      container.innerHTML = `
+        <div class="cluster-item">
+          <div class="cluster-icon cluster-high"><i class="fas fa-exclamation-triangle"></i></div>
+          <div class="cluster-info">
+            <div class="cluster-value">${high}</div>
+            <div class="cluster-label">High-Risk Zones</div>
+          </div>
+        </div>
+        <div class="cluster-item">
+          <div class="cluster-icon cluster-medium"><i class="fas fa-eye"></i></div>
+          <div class="cluster-info">
+            <div class="cluster-value">${medium}</div>
+            <div class="cluster-label">Medium-Risk Zones</div>
+          </div>
+        </div>
+        <div class="cluster-item">
+          <div class="cluster-icon cluster-low"><i class="fas fa-check-circle"></i></div>
+          <div class="cluster-info">
+            <div class="cluster-value">${low}</div>
+            <div class="cluster-label">Low-Risk Zones</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Map expansion
+    function toggleMapExpansion() {
+      const mapCard = document.getElementById('mapCard');
+      const mapToggle = document.getElementById('mapToggle');
+      mapCard.classList.toggle('expanded');
+      if (mapCard.classList.contains('expanded')) {
+        mapToggle.classList.remove('fa-expand');
+        mapToggle.classList.add('fa-compress');
+      } else {
+        mapToggle.classList.remove('fa-compress');
+        mapToggle.classList.add('fa-expand');
+      }
+      setTimeout(() => map.invalidateSize(), 300);
+    }
+
+    // Call emergency number
+    function callNumber(number) {
+      if (confirm(`Call ${number}?`)) {
+        window.location.href = `tel:${number}`;
+      }
+    }
+
+    // Google Translate initialization
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,hi,ta,te,ml,kn,gu,bn,pa,or,mr',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+
+    // SOS functionality
+    const sosButton = document.getElementById('sosButton');
+    const statusEl = document.createElement('div');
+    statusEl.style.position = 'fixed';
+    statusEl.style.bottom = '100px';
+    statusEl.style.right = '20px';
+    statusEl.style.backgroundColor = '#e74c3c';
+    statusEl.style.color = 'white';
+    statusEl.style.padding = '8px 14px';
+    statusEl.style.borderRadius = '6px';
+    statusEl.style.fontWeight = '600';
+    statusEl.style.fontSize = '0.85rem';
+    statusEl.style.zIndex = 1001;
+    statusEl.style.opacity = '0';
+    statusEl.style.transition = 'opacity 0.3s ease';
+    document.body.appendChild(statusEl);
+
+    function showSOSStatus(msg, visible = true) {
+      statusEl.textContent = msg;
+      statusEl.style.opacity = visible ? '1' : '0';
+      if (visible) {
+        setTimeout(() => statusEl.style.opacity = '0', 3500);
+      }
+    }
+
+    function sendSOS(latitude, longitude) {
+      fetch('http://127.0.0.1:5000/sos-alert', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat: latitude, lon: longitude }),
+      })
+        .then(res => res.json())
+        .then(() => showSOSStatus('SOS Alert sent to police!'))
+        .catch(() => showSOSStatus('Failed to send SOS alert.'));
+    }
+
+    function getLocationAndSend() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          position => sendSOS(position.coords.latitude, position.coords.longitude),
+          () => showSOSStatus('Location permission denied.')
+        );
+      } else {
+        showSOSStatus('Geolocation not supported by this browser.');
+      }
+    }
+
+    sosButton.onclick = () => {
+      showSOSStatus('Sending SOS Alert...');
+      getLocationAndSend();
+    };
+
+    // Voice recognition
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.continuous = true;
+      recognition.interimResults = false;
+
+      recognition.onresult = event => {
+        const transcript = event.results[event.results.length - 1][0].transcript.trim().toLowerCase();
+        if (transcript.includes('help me') || transcript.includes('i am in danger') || transcript.includes('Help')) {
+          showSOSStatus('Voice SOS detected, sending alert...');
+          getLocationAndSend();
+        }
+      };
+
+      recognition.onerror = event => showSOSStatus(`Speech Recognition Error: ${event.error}`);
+      recognition.start();
+    }
+
+    // Initialize everything
+    window.onload = () => {
+      createParticles();
+      initMap();
+      initGauge(); // Changed from initSpeedometer()
+      updateClusters();
+      
+      // Set initial safety score
+      const initialScore = calculateSafetyScore(20.5937, 78.9629);
+      updateGauge(initialScore); // Changed from updateSpeedometer()
+      
+      document.getElementById('startTracking').addEventListener('click', startTracking);
+      document.getElementById('stopTracking').addEventListener('click', stopTracking);
+      document.getElementById('mapToggle').addEventListener('click', toggleMapExpansion);
+    };
+  </script>
+</body>
+</html>
